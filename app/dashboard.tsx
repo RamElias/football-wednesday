@@ -6,6 +6,7 @@ import { categories, gameCost, money, playerStats, rate, shortDate, today, total
 import { save, signIn, signOut } from './actions';
 import DateField from './date-field';
 import GameCalendar from './game-calendar';
+import PlayerHistory, { GuestNames } from './player-history';
 import { downloadBalanceImage } from '@/lib/balance-image';
 
 const sections = [
@@ -227,9 +228,7 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
         {player && stats ? <>
           <button className="text-button" onClick={()=>setSelected('')}><ArrowLeft size={16}/>{showArchive?'חזרה לארכיון':'כל השחקנים'}</button>
           <div className="metrics player-metrics"><Metric icon={Wallet} label="יתרה" value={money(stats.balance)} tone="mint"/><Metric icon={CircleDollarSign} label="סך טעינות" value={money(stats.paid)} tone="blue"/><Metric icon={CalendarDays} label="הגעות" value={stats.appearances} tone="lavender"/></div>
-          <div className="details-grid"><div><h3>משחקים</h3>{[...stats.games].sort((a,b)=>b.date.localeCompare(a.date)).map(game=><div className="detail-row" key={game.date}><span>{shortDate(game.date)} · {game.date.slice(0,4)}</span><span>{game.attendance[player.id]} פלוסים<GuestNames count={game.attendance[player.id]} names={game.guestNames?.[player.id]}/></span><b>{money(gameCost(game,player.id))}</b></div>)}{!stats.games.length && <p className="muted">אין משחקים רשומים.</p>}</div>
-          <div><h3>טעינות</h3>{[...stats.payments].sort((a,b)=>b.date.localeCompare(a.date)).map(payment=><div className="detail-row" key={payment.id}><span>{shortDate(payment.date)} · {payment.date.slice(0,4)}</span><b>{money(payment.amount)}</b>{canEdit && <button className="text-button" onClick={()=>openEditor({type:'payment',item:payment})}>עריכה</button>}</div>)}{!stats.payments.length && !stats.credits.length && <p className="muted">אין טעינות רשומות.</p>}
-          {[...stats.credits].sort((a,b)=>b.date.localeCompare(a.date)).map(credit=><div className="detail-row" key={credit.id}><span>{shortDate(credit.date)} · {credit.date.slice(0,4)}</span><span>זיכוי</span><b className="negative">{money(-credit.amount)}</b>{canEdit && <button className="text-button" onClick={()=>openEditor({type:'expense',item:credit})}>עריכה</button>}</div>)}</div></div>
+          <PlayerHistory playerId={player.id} stats={stats} onEdit={canEdit ? openEditor : undefined}/>
         </> : <>
           <div className="player-table-tools">
             <label className="search"><Search size={17}/><input placeholder="חיפוש שחקן..." value={query} onChange={event=>setQuery(event.target.value)}/></label>
@@ -296,12 +295,4 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
 
 function Metric({icon:Icon,label,value,tone}:{icon:typeof Wallet;label:string;value:string|number;tone:string}) {
   return <div className="metric"><span className={'metric-icon '+tone}><Icon size={21}/></span><div><span>{label}</span><b dir="ltr">{value}</b></div></div>;
-}
-
-function GuestNames({count,names}:{count:number;names?:string[]}) {
-  if (!count) return null;
-  const visible = names?.filter(Boolean) ?? [];
-  const missing = count-visible.length;
-  const missingLabel = missing===1 ? 'שם פלוס אחד לא תועד' : missing>1 ? `שמות של ${missing} פלוסים לא תועדו` : '';
-  return <span className="guest-name-list">{[...visible,missingLabel].filter(Boolean).join(' · ')}</span>;
 }

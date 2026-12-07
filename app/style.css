@@ -70,7 +70,7 @@ nav .nav-active{background:#26394a;color:#a9f6d1}
 .secondary{background:#fff;border:1px solid #cbd9e1;color:var(--ink)}
 .text-button{background:transparent;border:0;color:var(--green);padding-inline:0}
 .summary dl{margin:12px 0}
-.summary dl div,.summary-total,.detail-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf0f4}
+.summary dl div,.summary-total{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf0f4}
 .summary dt{color:var(--muted)}
 .summary dd{margin:0;font-weight:700}
 .summary-total{border:0;background:#edf9f4;padding:10px;border-radius:8px;font-size:13px;color:var(--green)}
@@ -84,7 +84,6 @@ table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line)}
 th{background:#f6f9fb;color:var(--muted);font-size:13px}
 .table-search{margin-bottom:12px}
-.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .player-metrics,.money-metrics{margin:12px 0 16px}
 .money-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .notice{display:flex;align-items:center;justify-content:space-between;background:#e5f7ef;color:var(--green);padding:9px 13px;margin-bottom:12px;border-radius:8px}
@@ -122,7 +121,7 @@ nav button{flex:1;justify-content:center;padding-inline:5px}
 .guest-controls{gap:4px}
 .guest-controls button{min-width:24px;height:25px}
 .panel-heading{align-items:flex-start;flex-wrap:wrap}
-.side,.details-grid{grid-template-columns:1fr}
+.side{grid-template-columns:1fr}
 }
 
 /* Shared table typography and alignment for RTL data. */
@@ -244,3 +243,32 @@ main.shell>.metrics{margin-top:20px}
 .transaction-fields>label>input,.entry-date-control{height:44px}
 .entry-date-control .date-text{min-height:0}
 @media(max-width:389px){.transaction-fields{grid-template-columns:1fr}}
+
+.player-history{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.player-history-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:#f8fafc;padding:14px}
+.player-history-card h3{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:17px}
+.player-history-card h3 svg{color:var(--green);flex:none}
+.player-history-card .table-scroll{background:#fff}
+.player-history-card .data-table{table-layout:fixed}
+.player-history-card .data-table tbody td{vertical-align:top}
+.player-history-card .data-table th:first-child{width:28%}
+.player-history-card .data-table .numeric{width:22%}
+.player-history-card .data-table th,.player-history-card .data-table td{white-space:normal}
+.history-date{display:grid;gap:3px;line-height:1.2;white-space:nowrap}
+.history-date span{color:var(--muted);font-size:11px;font-weight:400}
+.history-tag{display:inline-block;padding:4px 7px;border-radius:6px;background:#e4f4ed;color:#075c45;font-size:12px;line-height:1.3}
+.guest-only-tag{background:#e8effd;color:#244b83}
+.credit-tag{background:#f7ebf3;color:#793a68}
+.history-guest-count{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.player-history-games .guest-name-list{margin-top:5px}
+.history-amount{font-weight:700;white-space:nowrap!important}
+.player-history-card .data-table .history-edit{width:50px;text-align:center;padding-inline:4px}
+.history-edit .icon-button{background:white;color:var(--green);width:34px;height:34px}
+@media(max-width:850px){
+  .player-history{grid-template-columns:1fr}
+}
+@media(max-width:450px){
+  .player-history-card{padding:8px}
+  .player-history-card .data-table .history-edit{width:43px}
+  .history-tag{padding-inline:5px}
+}
