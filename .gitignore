@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.data/
+*.tsbuildinfo
+generated_images/
+
+attachments/
+library-files/
+scratch/
+shared/
