@@ -4,7 +4,7 @@ import { signIn, signInWithCode } from './actions';
 import Dashboard from './dashboard';
 
 export const dynamic = 'force-dynamic';
-export default async function Home({searchParams}:{searchParams:Promise<{view?:string; login?:string}>}) {
+export default async function Home({searchParams}:{searchParams:Promise<{view?:string; login?:string; section?:string}>}) {
   const params = await searchParams;
   const canEdit = await admin();
   if (!canEdit && (params.login === 'preview' || params.login === 'code' || params.login === 'invalid')) {
@@ -27,5 +27,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{view?:s
   if (!canEdit) {
     initial.league.payments = initial.league.payments.map(({id,playerId,date,amount}) => ({id,playerId,date,amount}));
   }
-  return <Dashboard key={canEdit ? "manager" : "viewer"} initial={initial} canEdit={canEdit} previewLabel={importedPreview ? 'תצוגה מקדימה · נתוני השיטס' : demo ? 'מצב הדגמה' : undefined} viewKey={canEdit && !demo ? process.env.VIEW_KEY : undefined}/>;
+  const section = params.section === 'players' || params.section === 'money' ? params.section : 'games';
+  return <Dashboard key={`${canEdit ? 'manager' : 'viewer'}-${section}`} initial={initial} initialSection={section} canEdit={canEdit} previewLabel={importedPreview ? 'תצוגה מקדימה · נתוני השיטס' : demo ? 'מצב הדגמה' : undefined} viewKey={canEdit && !demo ? process.env.VIEW_KEY : undefined}/>;
 }

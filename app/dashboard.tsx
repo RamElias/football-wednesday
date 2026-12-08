@@ -17,10 +17,10 @@ const sections = [
 type Section = typeof sections[number]['id'];
 type Editor = {type:'player'; id?:string} | {type:'payment'; item?:Payment; playerId?:string} | {type:'expense'; item?:Expense};
 
-export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initial:Snapshot;canEdit:boolean;previewLabel?:string;viewKey?:string}) {
+export default function Dashboard({initial,initialSection,canEdit,previewLabel,viewKey}:{initial:Snapshot;initialSection:Section;canEdit:boolean;previewLabel?:string;viewKey?:string}) {
   const [state,setState] = useState(initial);
   const data = state.league;
-  const [section,setSection] = useState<Section>('games');
+  const [section,setSection] = useState(initialSection);
   const [date,setDate] = useState(() => canEdit ? wednesday() : initial.league.games.map(game=>game.date).sort().at(-1) ?? wednesday());
   const [{attendance,guestOnly},setRoster] = useState(()=>{
     const game = initial.league.games.find(game=>game.date===date);
@@ -152,7 +152,7 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
       </> : <form action={signIn}><button className="login"><LockKeyhole size={16} aria-hidden="true"/>כניסת מנהל</button></form>}</div>
     </div></header>
 
-    <main className="shell dashboard-main">
+    <main className="shell dashboard-main" data-section={section}>
       <h1 className="sr-only">כדורגל ברביעי</h1>
       {message && <div className={error?'notice error':'notice'} role={error?'alert':'status'}>{message}<button className="icon-button" aria-label="סגירה" onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
@@ -266,7 +266,6 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
         </table></div>
         {!rows.length && <p className="empty">אין פעולות להצגה.</p>}
       </section>}
-      <div className="pitch-banner" aria-hidden="true"/>
       <footer>כדורגל ברביעי</footer>
     </main>
 
