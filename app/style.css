@@ -82,7 +82,14 @@ p{line-height:1.55}
 .history{display:flex;flex-direction:column}
 .history-list{min-height:0;overflow:auto;max-height:225px}
 @media(min-width:781px){
-  .game-layout{align-items:stretch}
+  body:has(.dashboard-main[data-section="games"]){display:flex;flex-direction:column;height:max(650px,100dvh)}
+  body:has(.dashboard-main[data-section="games"])>.topbar{flex:none}
+  .dashboard-main[data-section="games"]{display:flex;flex-direction:column;flex:1;min-height:0}
+  .dashboard-main[data-section="games"]>footer{flex:none}
+  .game-layout{align-items:stretch;flex:1;min-height:0}
+  .game-layout>.attendance{display:flex;flex-direction:column;min-height:0}
+  .attendance>*{flex-shrink:0}
+  .attendance>.roster{flex:1;min-height:0;max-height:none}
   .game-layout>.side{contain:size;display:flex;flex-direction:column;min-height:435px}
   .side>.summary{flex:none}
   .side>.history{flex:1;min-height:0}
@@ -114,8 +121,19 @@ dialog::backdrop{background:#0c1a2b99}
 .site-nav{grid-column:1/-1;order:3;width:100%}
 .site-nav button{flex:1;padding-inline:5px}
 .game-layout{grid-template-columns:1fr}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{display:grid;grid-template-columns:1fr;gap:12px}
 .history{margin-top:0}
+.summary{padding:10px 12px}
+.summary-heading{display:flex;align-items:center;gap:8px}
+.summary-heading .section-mark{width:24px;height:24px;margin:0}
+.summary-heading h2{font-size:16px}
+.summary-heading p{margin:0;margin-inline-start:auto}
+.summary dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0}
+.summary dl div{flex-direction:column;justify-content:start;gap:2px;padding:0;border:0;text-align:center}
+.summary dt{font-size:11px}
+.summary dd{font-size:13px}
+.summary-total{padding:4px 8px;font-size:12px}
+.summary-total b{font-size:13px}
 }
 @media(max-width:450px){
 .attendance,.summary,.history,.table-panel{padding:12px}
@@ -131,7 +149,6 @@ dialog::backdrop{background:#0c1a2b99}
 .guest-controls{gap:4px}
 .guest-controls button{min-width:24px;height:25px}
 .panel-heading{align-items:flex-start;flex-wrap:wrap}
-.side{grid-template-columns:1fr}
 }
 
 /* Shared table typography and alignment for RTL data. */

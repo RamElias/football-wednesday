@@ -196,7 +196,7 @@ export default function Dashboard({initial,initialSection,canEdit,previewLabel,v
           {canEdit && <div className="save-bar"><span>{dirty?'יש שינויים לשמירה':saved?'הנוכחות נשמרה':'טרם נשמרה נוכחות'}</span><button className="primary" disabled={busy || (!dirty && Boolean(saved)) || (!saved && !present && !guests)} onClick={()=>commit({type:'game',game:{date,attendance,guestOnly:guestsWithoutHost,guestNames:namesToSave}},'הנוכחות נשמרה')}><Check size={17}/>{busy?'שומר…':'שמירת נוכחות'}</button></div>}
         </section>
         <aside className="side">
-          <section className="panel summary"><div className="section-mark"><CircleDollarSign size={19}/></div><h2>סיכום משחק</h2><p>{shortDate(date)}</p>
+          <section className="panel summary"><div className="summary-heading"><div className="section-mark"><CircleDollarSign size={19}/></div><h2>סיכום משחק</h2><p>{shortDate(date)}</p></div>
             <dl><div><dt>שחקנים</dt><dd>{present}</dd></div><div><dt>פלוסים</dt><dd>{guests}</dd></div><div><dt>סך משתתפים</dt><dd>{present+guests}</dd></div><div><dt>עלות למשתתף</dt><dd>{money(rate)}</dd></div></dl>
             <div className="summary-total"><span>סך חיוב כרטיסיות</span><b>{money((present+guests)*rate)}</b></div>
           </section>
