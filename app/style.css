@@ -79,7 +79,15 @@ p{line-height:1.55}
 .summary dd{margin:0;font-weight:700}
 .summary-total{border:0;background:#edf9f4;padding:10px;border-radius:8px;font-size:13px;color:var(--green)}
 .summary-total b{font-size:17px}
-.history{max-height:298px;overflow:auto}
+.history{display:flex;flex-direction:column}
+.history-list{min-height:0;overflow:auto;max-height:225px}
+@media(min-width:781px){
+  .game-layout{align-items:stretch}
+  .game-layout>.side{contain:size;display:flex;flex-direction:column;min-height:435px}
+  .side>.summary{flex:none}
+  .side>.history{flex:1;min-height:0}
+  .history-list{max-height:none}
+}
 .history button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;text-align:start}
 .history .current-game{color:var(--green);font-weight:bold}
 .history small{color:var(--muted)}
@@ -128,6 +136,14 @@ dialog::backdrop{background:#0c1a2b99}
 
 /* Shared table typography and alignment for RTL data. */
 .table-scroll{border:1px solid var(--line);border-radius:12px}
+body:has(.list-panel){display:flex;flex-direction:column;height:100dvh;min-height:100dvh}
+body:has(.list-panel)>.topbar{flex:none}
+.dashboard-main:has(>.list-panel){display:flex;flex-direction:column;flex:1;min-height:0}
+.list-panel{display:flex;flex-direction:column;flex:1;min-height:0}
+.list-panel>*{flex-shrink:0}
+.list-panel>.list-scroll{flex:0 1 auto;min-height:110px;overscroll-behavior-y:contain}
+.list-scroll:focus-visible{outline:3px solid #209a73;outline-offset:2px}
+.list-scroll .data-table thead th{position:sticky;top:0;z-index:1}
 .data-table th,.data-table td{padding:12px 16px;text-align:start;vertical-align:middle}
 .data-table thead th{background:#eef4f8;color:#42566d;font-weight:700}
 .data-table tbody th{background:transparent;color:var(--ink);font-size:inherit;font-weight:600}
