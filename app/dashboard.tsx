@@ -50,7 +50,6 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
   const guests = Object.values(attendance).reduce((sum,count) => sum+count,0);
   const receipts = total(data.payments.map(item => item.amount));
   const expenses = total(data.expenses.map(item => item.amount));
-  const debt = total(data.players.map(item => Math.min(0,playerStats(data,item.id).balance)));
   const activePlayers = data.players.filter(item => !item.archived);
   const filteredPlayers = data.players.filter(item => item.name.includes(query.trim()));
   const listedPlayers = filteredPlayers.filter(item => Boolean(item.archived) === showArchive && (!needsTopUp || playerStats(data,item.id).balance<rate));
@@ -146,20 +145,15 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
   return <>
     <header className="topbar"><div className="shell header-inner">
       <a className="brand" href="#" onClick={event=>{event.preventDefault();changeSection('games');}}><span className="logo"><span aria-hidden="true" className="football-icon">⚽</span></span><span>כדורגל ברביעי</span></a>
-      <nav aria-label="ניווט ראשי">{sections.map(({id,name,icon:Icon}) => <button key={id} className={section===id?'nav-active':''} aria-current={section===id?'page':undefined} onClick={()=>changeSection(id)}><Icon size={17}/>{name}</button>)}</nav>
+      <nav className="site-nav" aria-label="ניווט ראשי">{sections.map(({id,name,icon:Icon}) => <button key={id} className={section===id?'nav-active':''} aria-current={section===id?'page':undefined} onClick={()=>changeSection(id)}><Icon size={18} aria-hidden="true"/><span>{name}</span></button>)}</nav>
       <div className="access">{previewLabel && <span className="mode">{previewLabel}</span>}{canEdit ? <>
         {viewKey && <button title="העתקת קישור צפייה" aria-label="העתקת קישור צפייה" className="icon-button" onClick={copyView}><Link2 size={18}/></button>}
-        <form action={signOut}><button className="login" title="יציאה מניהול"><LogOut size={16}/>יציאה מניהול</button></form>
-      </> : <form action={signIn}><button className="login"><LockKeyhole size={15}/>כניסת מנהל</button></form>}</div>
+        <form action={signOut}><button className="login" title="יציאה מניהול"><LogOut size={16} aria-hidden="true"/>יציאה מניהול</button></form>
+      </> : <form action={signIn}><button className="login"><LockKeyhole size={16} aria-hidden="true"/>כניסת מנהל</button></form>}</div>
     </div></header>
 
-    <main className="shell">
+    <main className="shell dashboard-main">
       <h1 className="sr-only">כדורגל ברביעי</h1>
-      <div className="metrics">
-        <Metric icon={Wallet} label="יתרת הקופה" value={money(total([receipts,-expenses]))} tone="mint"/>
-        <Metric icon={Users} label="שחקנים בקבוצה" value={activePlayers.length} tone="blue"/>
-        <Metric icon={CalendarDays} label="משחקים שנרשמו" value={data.games.length} tone="lavender"/>
-      </div>
       {message && <div className={error?'notice error':'notice'} role={error?'alert':'status'}>{message}<button className="icon-button" aria-label="סגירה" onClick={()=>setMessage('')}><X size={16}/></button></div>}
 
       {section==='games' && <div className="game-layout">
@@ -206,7 +200,7 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
             <dl><div><dt>שחקנים</dt><dd>{present}</dd></div><div><dt>פלוסים</dt><dd>{guests}</dd></div><div><dt>סך משתתפים</dt><dd>{present+guests}</dd></div><div><dt>עלות למשתתף</dt><dd>{money(rate)}</dd></div></dl>
             <div className="summary-total"><span>סך חיוב כרטיסיות</span><b>{money((present+guests)*rate)}</b></div>
           </section>
-          <section className="panel history"><div className="section-mark"><CalendarDays size={18}/></div><h2>משחקים קודמים</h2>
+          <section className="panel history"><div className="section-mark"><CalendarDays size={18}/></div><div className="dashboard-heading"><h2>משחקים קודמים</h2><span className="section-count">{data.games.length} משחקים</span></div>
             {recent.length ? recent.map(game=><button key={game.date} className={game.date===date?'current-game':''} aria-current={game.date===date?'date':undefined} disabled={busy} onClick={()=>changeDate(game.date)}>
               <span className="history-game-heading"><span>{shortDate(game.date)} · {game.date.slice(0,4)}</span><small>{Object.values(game.attendance).reduce((sum,guests)=>sum+guests+1,0)-(game.guestOnly?.length ?? 0)} משתתפים</small></span>
               <ChevronLeft size={15} aria-hidden="true"/>
@@ -216,7 +210,7 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
       </div>}
 
       {section==='players' && <section className="panel table-panel">
-        <div className="panel-heading"><div><div className="section-mark"><Users size={18}/></div><h2>{player?.name ?? (showArchive ? 'ארכיון שחקנים' : 'שחקנים')}</h2><p>{player?.archived?'שחקן בארכיון · היסטוריית הגעה וטעינות':player?'היסטוריית הגעה וטעינות':'יתרות הכרטיסיות והיסטוריית השחקנים'}</p></div>
+        <div className="panel-heading"><div><div className="section-mark"><Users size={18}/></div><div className="dashboard-heading"><h2>{player?.name ?? (showArchive ? 'ארכיון שחקנים' : 'שחקנים')}</h2>{!player && <span className="section-count">{showArchive ? data.players.length-activePlayers.length : activePlayers.length} שחקנים</span>}</div><p>{player?.archived?'שחקן בארכיון · היסטוריית הגעה וטעינות':player?'היסטוריית הגעה וטעינות':'יתרות הכרטיסיות והיסטוריית השחקנים'}</p></div>
           {canEdit && <div className="button-group">{player && <>
             <button className="secondary" onClick={()=>openEditor({type:'player',id:player.id})}>עריכת שם</button>
             <button className="secondary" disabled={busy} onClick={()=>{
@@ -257,7 +251,7 @@ export default function Dashboard({initial,canEdit,previewLabel,viewKey}:{initia
       {section==='money' && <section className="panel table-panel">
         <div className="panel-heading"><div><div className="section-mark"><Wallet size={18}/></div><h2>תשלומים ומאזן</h2><p>טעינות הכרטיסיות והוצאות הקבוצה</p></div>
           {canEdit && <div className="button-group"><button className="secondary" onClick={()=>openEditor({type:'expense'})}><Plus size={16}/>הוספת הוצאה</button><button className="primary" onClick={()=>openEditor({type:'payment'})} disabled={!data.players.length}><Plus size={16}/>הוספת טעינה</button></div>}</div>
-        <div className="metrics money-metrics"><Metric icon={Wallet} label="יתרת הקופה" value={money(total([receipts,-expenses]))} tone="mint"/><Metric icon={ArrowDownLeft} label="סך תקבולים" value={money(receipts)} tone="blue"/><Metric icon={ArrowUpRight} label="סך הוצאות" value={money(expenses)} tone="lavender"/><Metric icon={CircleDollarSign} label="סך מינוסים" value={money(debt)} tone="rose"/></div>
+        <div className="metrics money-metrics"><Metric icon={Wallet} label="יתרת הקופה" value={money(total([receipts,-expenses]))} tone="mint"/><Metric icon={ArrowDownLeft} label="סך תקבולים" value={money(receipts)} tone="blue"/><Metric icon={ArrowUpRight} label="סך הוצאות" value={money(expenses)} tone="lavender"/></div>
         <div className="roster-tools"><div className="button-group"><label className="date-field">חודש <input aria-label="סינון לפי חודש" type="month" value={month} onChange={event=>setMonth(event.target.value)}/></label>{month && <button className="text-button" onClick={()=>setMonth('')}>כל התקופה</button>}</div>
           {month && <span>תקבולים {money(total(monthPayments.map(item=>item.amount)))} · הוצאות {money(total(monthExpenses.map(item=>item.amount)))}</span>}</div>
         <div className="table-scroll"><table className="data-table ledger-table" aria-label="טבלת תשלומים והוצאות">

@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { admin, endAdminSession, persist, read, startAdminSession } from '@/lib/server';
+import { admin, endAdminSession, importedPreview, persist, read, startAdminSession, viewAllowed } from '@/lib/server';
 import { categories, type Change } from '@/lib/model';
 
 const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(date+'T12:00:00Z').toJSON()?.slice(0,10) === date;
@@ -81,6 +81,7 @@ export async function signInWithCode(form:FormData) {
   redirect('/');
 }
 export async function signOut() {
+  const viewKey = await admin() && !importedPreview ? process.env.VIEW_KEY : undefined;
   await endAdminSession();
-  redirect('/');
+  redirect(viewKey && viewAllowed(viewKey) ? '/?view='+encodeURIComponent(viewKey) : '/');
 }

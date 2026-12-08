@@ -10,14 +10,17 @@ h1,h2,h3,p{margin:0}
 h2{font-size:21px;letter-spacing:-.35px}
 p{line-height:1.55}
 .shell{width:min(1180px,calc(100% - 64px));margin-inline:auto}
-.topbar{background:var(--navy);color:#fff}
-.header-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:800;white-space:nowrap}
-.logo{width:37px;height:37px;border-radius:11px;background:#9af2c8;color:#102435;display:grid;place-items:center}
-nav,.access,.button-group{display:flex;align-items:center;gap:8px}
-nav button,.login{background:transparent;border:0;color:#b9c8d7;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-nav button:hover,.login:hover{background:#22334a;color:#fff}
-nav .nav-active{background:#26394a;color:#a9f6d1}
+.topbar{background:linear-gradient(115deg,#172a3e,var(--navy) 70%);color:#fff;border-bottom:1px solid #294056;box-shadow:0 3px 12px #101d301a}
+.header-inner{min-height:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:800;white-space:nowrap;justify-self:start}
+.logo{width:38px;height:38px;border-radius:11px;background:#9af2c8;color:#102435;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #fff5}
+.site-nav,.access,.button-group{display:flex;align-items:center;gap:8px}
+.site-nav{gap:4px;padding:4px;background:#ffffff09;border:1px solid #ffffff17;border-radius:12px}
+.site-nav button,.login{background:transparent;border:1px solid transparent;color:#c7d5e2;padding:8px 13px;min-height:38px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:14px}
+.site-nav button:hover,.login:hover{background:#ffffff12;color:#fff}
+.site-nav .nav-active{background:#9af2c8;color:#112536;border-color:#9af2c8;font-weight:700}
+.access{justify-content:flex-end;justify-self:end}
+.login{border-color:#ffffff30;color:#eef6fb}
 .mode{font-size:12px;white-space:nowrap;color:#c7d6e4;padding:6px 10px;border:1px solid #405168;border-radius:20px}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
 .metric{background:#fff;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;gap:13px;padding:14px 16px;min-width:0}
@@ -56,7 +59,7 @@ nav .nav-active{background:#26394a;color:#a9f6d1}
 .guest-controls{display:flex;justify-content:center;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
 .guest-controls button,.icon-button{height:28px;min-width:28px;padding:0;display:inline-grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:6px}
 .guest-controls button{background:#fff;color:var(--green)}
-.access .icon-button{border-color:#405168;color:#fff}
+.access .icon-button{border-color:#ffffff30;color:#eef6fb;min-width:36px;height:38px;border-radius:8px}
 .row-cost{grid-column:3;text-align:left;font-weight:700}
 .negative{color:#a72637!important}
 .positive{color:var(--green)}
@@ -85,7 +88,6 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--line)}
 th{background:#f6f9fb;color:var(--muted);font-size:13px}
 .table-search{margin-bottom:12px}
 .player-metrics,.money-metrics{margin:12px 0 16px}
-.money-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .notice{display:flex;align-items:center;justify-content:space-between;background:#e5f7ef;color:var(--green);padding:9px 13px;margin-bottom:12px;border-radius:8px}
 .notice.error{background:#fdecec;color:#a72637}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:23px 0}
@@ -99,13 +101,12 @@ dialog::backdrop{background:#0c1a2b99}
 .gate .panel{width:min(100%,470px);padding:29px;display:grid;gap:15px}
 @media(max-width:780px){
 .shell{width:calc(100% - 30px)}
-.header-inner{flex-wrap:wrap;gap:8px;padding:10px 0 8px}
-nav{order:3;width:100%;justify-content:center}
-nav button{flex:1;justify-content:center;padding-inline:5px}
+.header-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0}
+.site-nav{grid-column:1/-1;order:3;width:100%}
+.site-nav button{flex:1;padding-inline:5px}
 .game-layout{grid-template-columns:1fr}
 .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .history{margin-top:0}
-.money-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:450px){
 .attendance,.summary,.history,.table-panel{padding:12px}
@@ -170,7 +171,7 @@ nav button{flex:1;justify-content:center;padding-inline:5px}
 }
 .archived-label{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .table-panel .button-group{flex-wrap:wrap}
-@media(max-width:600px){.access .mode{display:none}.access .login{padding-inline:6px}}
+@media(max-width:600px){.access .mode{display:none}.access .login{padding-inline:7px;font-size:12px}}
 .guest-names{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px}
 .guest-names input{width:145px;max-width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px}
 .guest-name-list{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
@@ -187,7 +188,9 @@ nav button{flex:1;justify-content:center;padding-inline:5px}
 .access-grant .search{display:grid;max-width:360px}
 .access-table{white-space:normal}
 .access-table bdi{overflow-wrap:anywhere}
-main.shell>.metrics{margin-top:20px}
+.dashboard-main{padding-top:22px}
+.dashboard-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.section-count{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #cbe6dc;border-radius:7px;background:#eff8f4;color:#175942;font-size:12px;white-space:nowrap}
 .football-icon{font-size:23px;line-height:1}
 .pitch-banner{height:128px;margin-top:24px;border-radius:14px;background:#132b3b url('/pitch.webp') center 66%/cover}
 .game-date-trigger{font-variant-numeric:tabular-nums}
@@ -271,4 +274,13 @@ main.shell>.metrics{margin-top:20px}
   .player-history-card{padding:8px}
   .player-history-card .data-table .history-edit{width:43px}
   .history-tag{padding-inline:5px}
+}
+
+@media(max-width:450px){
+  .dashboard-main{padding-top:14px}
+  .header-inner>.brand{gap:6px;font-size:15px}
+  .header-inner .logo{width:32px;height:32px}
+  .header-inner .football-icon{font-size:19px}
+  .access .icon-button{min-width:31px}
+  .site-nav button{font-size:13px}
 }
