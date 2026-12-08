@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { admin, endAdminSession, importedPreview, persist, read, startAdminSession, viewAllowed } from '@/lib/server';
-import { categories, type Change } from '@/lib/model';
+import { categories, isWednesday, type Change } from '@/lib/model';
 
 const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(date+'T12:00:00Z').toJSON()?.slice(0,10) === date;
 const validAmount = (amount: number) => Number.isFinite(amount) && amount > 0 && amount <= 1000000 && Number(amount.toFixed(2)) === amount;
@@ -18,6 +18,7 @@ export async function save(change: Change, revision: number) {
     switch (change.type) {
       case 'game': {
         const {game} = change;
+        if (data.noGameNotes?.[game.date]) throw new Error('יש להסיר את ההערה על ביטול המשחק לפני שמירת נוכחות');
         const existing = data.games.find(item => item.date === game.date);
         if (!validDate(game.date) || Object.entries(game.attendance).some(([id,guests]) =>
           !data.players.some(player => player.id === id && (!player.archived || Object.hasOwn(existing?.attendance ?? {},id))) || !Number.isInteger(guests) || guests < 0 || guests > 99)) throw new Error('יש לבדוק את התאריך ואת מספר הפלוסים');
@@ -33,6 +34,19 @@ export async function save(change: Change, revision: number) {
         data.games = upsert(data.games,{
           date:game.date, attendance:game.attendance, guestOnly, guestNames:Object.fromEntries(guestNames.map(([id,names])=>[id,names.map(name=>name.trim())])),
         },'date');
+        break;
+      }
+      case 'no-game': {
+        const {date, note} = change;
+        if (!validDate(date) || !isWednesday(date)) throw new Error('יש לבחור תאריך שחל ביום רביעי');
+        if (data.games.some(game => game.date === date)) throw new Error('כבר שמור משחק בתאריך הזה');
+        const notes = {...data.noGameNotes};
+        if (note === null) delete notes[date];
+        else {
+          if (typeof note !== 'string' || !note.trim() || note.length > 300) throw new Error('יש להזין הערה באורך של עד 300 תווים');
+          notes[date] = note.trim();
+        }
+        data.noGameNotes = notes;
         break;
       }
       case 'player': {

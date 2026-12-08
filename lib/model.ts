@@ -2,10 +2,11 @@ export type Player = { id: string; name: string; archived?: boolean };
 export type Game = { date: string; attendance: Record<string, number>; guestNames?: Record<string, string[]>; guestOnly?: string[] };
 export type Payment = { id: string; playerId: string | null; date: string; amount: number; sourceName?: string };
 export type Expense = { id: string; category: 'field' | 'equipment' | 'reimbursement' | 'credit' | 'other'; name: string; date: string; amount: number; month: string; playerId?: string };
-export type League = { players: Player[]; games: Game[]; payments: Payment[]; expenses: Expense[] };
+export type League = { players: Player[]; games: Game[]; payments: Payment[]; expenses: Expense[]; noGameNotes?: Record<string, string> };
 export type Snapshot = { revision: number; league: League };
 export type Change =
   | { type: 'game'; game: Game }
+  | { type: 'no-game'; date: string; note: string | null }
   | { type: 'player'; player: Player }
   | { type: 'archive-player'; id: string; archived: boolean }
   | { type: 'payment'; payment: Payment }
@@ -15,6 +16,7 @@ export type Change =
 export const empty: League = { players: [], games: [], payments: [], expenses: [] };
 export const categories = { field: 'תשלום על המגרש', equipment: 'ציוד', reimbursement: 'החזר לחבר קבוצה', credit:'זיכוי לשחקן', other: 'אחר' };
 export const rate = 25;
+export const isWednesday = (date: string) => new Date(date + 'T12:00:00Z').getUTCDay() === 3;
 export const money = (amount: number) => new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(amount);
 export const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Jerusalem', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
 export function wednesday() {

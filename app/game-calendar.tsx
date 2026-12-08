@@ -16,13 +16,13 @@ function nextWednesday() {
 type CalendarProps = {
   value:string; disabled?:boolean; onSelect:(date:string)=>boolean|void;
 };
-export default function GameCalendar(props:CalendarProps & {savedDates:string[]}) {
+export default function GameCalendar(props:CalendarProps & {savedDates:string[]; noGameDates:string[]}) {
   return <CalendarPicker {...props}/>;
 }
 export function DateCalendar(props:CalendarProps) {
   return <CalendarPicker {...props}/>;
 }
-function CalendarPicker({value,savedDates,disabled,onSelect}:CalendarProps & {savedDates?:string[]}) {
+function CalendarPicker({value,savedDates,noGameDates,disabled,onSelect}:CalendarProps & {savedDates?:string[];noGameDates?:string[]}) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [month,setMonth] = useState(value.slice(0,7));
@@ -30,7 +30,7 @@ function CalendarPicker({value,savedDates,disabled,onSelect}:CalendarProps & {sa
   const monthLabel = new Intl.DateTimeFormat('he-IL',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
   const daysInMonth = new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
   const scheduled = savedDates ? nextWednesday() : undefined;
-  const ordered = savedDates && scheduled ? [...new Set([...savedDates,scheduled])].sort() : [];
+  const ordered = savedDates && scheduled ? [...new Set([...savedDates,scheduled])].filter(date=>!noGameDates?.includes(date)).sort() : [];
   const previous = [...ordered].reverse().find(date=>date<value);
   const next = ordered.find(date=>date>value);
 
@@ -44,7 +44,7 @@ function CalendarPicker({value,savedDates,disabled,onSelect}:CalendarProps & {sa
   }
 
   return <>
-    <button type="button" className={savedDates?"secondary game-date-trigger":"calendar-picker-trigger"} aria-label={savedDates ? undefined : "פתיחת לוח שנה"} aria-haspopup="dialog" disabled={disabled}
+    <button type="button" className={savedDates?`secondary game-date-trigger${noGameDates?.includes(value) ? ' no-game-trigger' : ''}`:"calendar-picker-trigger"} aria-label={savedDates ? undefined : "פתיחת לוח שנה"} aria-haspopup="dialog" disabled={disabled}
       onClick={()=>{setMonth(value.slice(0,7));dialog.current?.showModal();}}>
       <CalendarDays size={18} aria-hidden="true"/>{savedDates && <><span>תאריך משחק</span><bdi>{format(value)}</bdi></>}
     </button>
@@ -62,12 +62,13 @@ function CalendarPicker({value,savedDates,disabled,onSelect}:CalendarProps & {sa
           const day = index+1;
           const date = month+'-'+String(day).padStart(2,'0');
           const saved = savedDates?.includes(date);
+          const noGame = noGameDates?.includes(date);
           const upcoming = !saved && date===scheduled;
-          return <button type="button" key={date} aria-label={format(date)+(saved?' · משחק שמור':upcoming?' · משחק רביעי הקרוב':'')}
-            aria-pressed={date===value} className={saved?'saved-day':upcoming?'upcoming-day':undefined} onClick={()=>select(date)}>{day}</button>;
+          return <button type="button" key={date} aria-label={format(date)+(noGame?' · לא התקיים משחק':saved?' · משחק שמור':upcoming?' · משחק רביעי הקרוב':'')}
+            aria-pressed={date===value} className={noGame?'no-game-day':saved?'saved-day':upcoming?'upcoming-day':undefined} onClick={()=>select(date)}>{day}</button>;
         })}
       </div>
-      {savedDates ? <><div className="calendar-legend"><span><i/>משחק שמור</span><span><i/>רביעי הקרוב</span></div>
+      {savedDates ? <><div className="calendar-legend"><span><i className="saved-day"/>משחק שמור</span><span><i className="upcoming-day"/>רביעי הקרוב</span><span><i className="no-game-day"/>לא התקיים משחק</span></div>
       <div className="calendar-jumps">
         <button type="button" className="secondary" disabled={!previous} onClick={()=>previous && select(previous)}><ChevronRight size={16}/>משחק קודם</button>
         <button type="button" className="secondary" disabled={!next} onClick={()=>next && select(next)}>משחק הבא<ChevronLeft size={16}/></button>

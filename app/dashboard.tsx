@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronLeft, CircleDollarSign, ClipboardList, Download, Link2, LockKeyhole, LogOut, Minus, Plus, Search, Users, Wallet, X } from 'lucide-react';
-import { categories, gameCost, money, playerStats, rate, shortDate, today, total, wednesday, type Change, type Expense, type Payment, type Snapshot } from '@/lib/model';
+import { categories, gameCost, isWednesday, money, playerStats, rate, shortDate, today, total, wednesday, type Change, type Expense, type Payment, type Snapshot } from '@/lib/model';
 import { save, signIn, signOut } from './actions';
 import DateField from './date-field';
 import GameCalendar from './game-calendar';
@@ -54,6 +54,7 @@ export default function Dashboard({initial,initialSection,canEdit,previewLabel,v
   const filteredPlayers = data.players.filter(item => item.name.includes(query.trim()));
   const listedPlayers = filteredPlayers.filter(item => Boolean(item.archived) === showArchive && (!needsTopUp || playerStats(data,item.id).balance<rate));
   const saved = data.games.find(game => game.date === date);
+  const noGameNote = data.noGameNotes?.[date];
   const gamePlayers = filteredPlayers.filter(item => canEdit && !presentOnly ? !item.archived || Object.hasOwn(saved?.attendance ?? {},item.id) : Object.hasOwn(attendance,item.id));
   const namesToSave = Object.fromEntries(Object.entries(attendance).flatMap(([id,count])=>{
     const names = (guestNames[id] ?? []).slice(0,count).map(name=>name.trim());
@@ -158,8 +159,26 @@ export default function Dashboard({initial,initialSection,canEdit,previewLabel,v
 
       {section==='games' && <div className="game-layout">
         <section className="panel attendance">
-          <div className="panel-heading"><div><div className="section-mark"><ClipboardList size={18}/></div><h2>{canEdit?'רישום נוכחות':'נוכחות במשחק'}</h2><p>{canEdit?'סמנו מי הגיע. אפשר להוסיף פלוסים גם בלי לסמן הגעה.':'בחרו תאריך כדי לראות מי הגיע למשחק.'}</p></div>
-            <GameCalendar value={date} savedDates={data.games.map(game=>game.date)} disabled={busy} onSelect={changeDate}/></div>
+          <div className="panel-heading"><div><div className="section-mark"><ClipboardList size={18}/></div><h2>{noGameNote?'לא התקיים משחק':canEdit?'רישום נוכחות':'נוכחות במשחק'}</h2>{!noGameNote && <p>{canEdit?'סמנו מי הגיע. אפשר להוסיף פלוסים גם בלי לסמן הגעה.':'בחרו תאריך כדי לראות מי הגיע למשחק.'}</p>}</div>
+            <GameCalendar value={date} savedDates={data.games.map(game=>game.date)} noGameDates={Object.keys(data.noGameNotes ?? {})} disabled={busy} onSelect={changeDate}/></div>
+          {noGameNote && <p className="no-game-note">{noGameNote}</p>}
+          {canEdit && !saved && isWednesday(date) && <details className="no-game-editor" key={JSON.stringify([date,noGameNote])}>
+            <summary>{noGameNote?'עריכת ההערה':'סימון יום ללא משחק'}</summary>
+            <form className="edit-form" onSubmit={event=>{
+              event.preventDefault();
+              if (!busy && !dirty) {
+                const note = String(new FormData(event.currentTarget).get('note') ?? '').trim();
+                void commit({type:'no-game',date,note},'ההערה נשמרה');
+              }
+            }}>
+              <label>למה לא התקיים משחק?<textarea name="note" rows={2} required maxLength={300} defaultValue={noGameNote} placeholder="למשל, חג או לא היו מספיק שחקנים"/></label>
+              {dirty && <p>כדי לסמן את היום כיום ללא משחק, יש לבטל את סימוני הנוכחות שטרם נשמרו.</p>}
+              <div className="button-group"><button className="primary" disabled={busy || dirty}>שמירת הערה</button>
+                {noGameNote && <button type="button" className="text-button" disabled={busy} onClick={()=>void commit({type:'no-game',date,note:null},'ההערה הוסרה')}>הסרת הערה</button>}
+              </div>
+            </form>
+          </details>}
+          {!noGameNote && <>
           <div className="roster-tools"><label className="search"><Search size={17}/><input placeholder="חיפוש שחקן..." value={query} onChange={event=>setQuery(event.target.value)}/></label>{canEdit && <button className="secondary filter-toggle" aria-pressed={presentOnly} onClick={()=>setPresentOnly(!presentOnly)}>הגיעו ופלוסים</button>}<span>{present} הגיעו · {guests} פלוסים</span></div>
           <div className="roster-heading"><span>שחקן</span><span>פלוסים</span><span>עלות במשחק</span></div>
           <div className="roster">
@@ -194,12 +213,13 @@ export default function Dashboard({initial,initialSection,canEdit,previewLabel,v
             {!gamePlayers.length && <p className="empty">{query?'לא נמצאו שחקנים תואמים.':presentOnly?'אין נוכחות מסומנת למשחק הזה.':canEdit?'אפשר להוסיף שחקנים במסך שחקנים.':'אין נוכחות רשומה לתאריך הזה.'}</p>}
           </div>
           {canEdit && <div className="save-bar"><span>{dirty?'יש שינויים לשמירה':saved?'הנוכחות נשמרה':'טרם נשמרה נוכחות'}</span><button className="primary" disabled={busy || (!dirty && Boolean(saved)) || (!saved && !present && !guests)} onClick={()=>commit({type:'game',game:{date,attendance,guestOnly:guestsWithoutHost,guestNames:namesToSave}},'הנוכחות נשמרה')}><Check size={17}/>{busy?'שומר…':'שמירת נוכחות'}</button></div>}
+          </>}
         </section>
         <aside className="side">
-          <section className="panel summary"><div className="summary-heading"><div className="section-mark"><CircleDollarSign size={19}/></div><h2>סיכום משחק</h2><p>{shortDate(date)}</p></div>
+          {!noGameNote && <section className="panel summary"><div className="summary-heading"><div className="section-mark"><CircleDollarSign size={19}/></div><h2>סיכום משחק</h2><p>{shortDate(date)}</p></div>
             <dl><div><dt>שחקנים</dt><dd>{present}</dd></div><div><dt>פלוסים</dt><dd>{guests}</dd></div><div><dt>סך משתתפים</dt><dd>{present+guests}</dd></div><div><dt>עלות למשתתף</dt><dd>{money(rate)}</dd></div></dl>
             <div className="summary-total"><span>סך חיוב כרטיסיות</span><b>{money((present+guests)*rate)}</b></div>
-          </section>
+          </section>}
           <section className="panel history"><div className="section-mark"><CalendarDays size={18}/></div><div className="dashboard-heading"><h2>משחקים קודמים</h2><span className="section-count">{data.games.length} משחקים</span></div>
             <div className="history-list">
             {recent.length ? recent.map(game=><button key={game.date} className={game.date===date?'current-game':''} aria-current={game.date===date?'date':undefined} disabled={busy} onClick={()=>changeDate(game.date)}>
