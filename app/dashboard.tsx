@@ -40,6 +40,11 @@ export default function Dashboard({initial,initialSection,canEdit,previewLabel,v
   const [busy,setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (!message) return;
+    const timeout = window.setTimeout(() => setMessage(''), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
+  useEffect(() => {
     if (editor && !dialog.current?.open) dialog.current?.showModal();
     if (!editor && dialog.current?.open) dialog.current.close();
   },[editor]);
